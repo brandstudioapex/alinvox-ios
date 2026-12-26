@@ -3,7 +3,7 @@ on: workflow_dispatch
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -17,29 +17,20 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           mkdir -p www
           echo '<!doctype html><title>ALINVOX</title>' > www/index.html
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.apexbstudio.alinvox",
-            "appName": "ALINVOX",
-            "webDir": "www",
-            "server": { "url": "https://app.apexbstudio.com", "cleartext": false }
-          }
-          EOF
+          echo '{"appId":"com.apexbstudio.alinvox","appName":"ALINVOX","webDir":"www","server":{"url":"https://app.apexbstudio.com"}}' > capacitor.config.json
           npx cap add ios
           npx cap sync ios
 
-      - name: Build (unsigned)
+      - name: Build
         run: |
           xcodebuild build \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Package IPA
         run: |
